@@ -239,6 +239,22 @@ window.SITE = {
   "offclock": {
     "items": [
       {
+        "id": "aic-nutshell-unplugged",
+        "kind": "album",
+        "title": "Alice in Chains Unplugged ",
+        "by": "Alice in Chains",
+        "blurb": "",
+        "body": "This is one of my favorite unplugged albums. The music feels so vulnerable. Layne's drug abuse history and his singing. Really very vulnerable singing. I recently got gifted the vinyl by the missus. ",
+        "art": "art/aic_unplugged.jpg",
+        "spotify": "5PdgIAHzwDvTZRjIGSQGtN",
+        "links": [
+          {
+            "label": "",
+            "href": ""
+          }
+        ]
+      },
+      {
         "id": "revolver",
         "kind": "album",
         "title": "Revolver",
