@@ -2,14 +2,14 @@
    collections.js — what each section puts inside a card.
 
    shelf.js knows how a collection behaves; this file knows what one is made
-   of. Four configs, one per section, each answering the same short list of
+   of. One config per section, each answering the same short list of
    questions: what is the title, what is the one-line gist, what art goes on
    the face, what can you filter by, what connects two of these to each
    other, and what does the opened detail look like.
 
    Everything reads from window.SITE, so the CMS stays the only place any of
-   this is edited. Adding a fifth collection means adding a fifth config here
-   and a page that mirrors one of the existing four.
+   this is edited. Adding another collection means adding a config here
+   and a page that mirrors one of the existing ones.
    ========================================================================== */
 (function () {
   'use strict';
@@ -463,6 +463,91 @@
           body: '<div class="shelf-d-text">' + (o.body || esc(o.blurb || '')) + '</div>' + embed,
           links: links,
           related: ''
+        });
+      }
+    });
+  })();
+  /* ======================================================================
+     5. ANIMATIONS
+     Each item is a self-contained page under animations/<id>/ — the card is
+     a doorway, so a click goes straight there (launchOf) instead of opening
+     a drawer. A permalink to animations.html#<id> still opens the modal,
+     which leads with a big Play button. Two animations are connected when
+     they share a tag.
+     ==================================================================== */
+  (function animations() {
+    var A = S.animations || {};
+    var items = (A.items || []).filter(function (a) { return a && a.id && a.href; });
+    if (!items.length) return;
+
+    var byId = {};
+    items.forEach(function (a) { byId[a.id] = a; });
+
+    var shareTag = {};
+    items.forEach(function (a) {
+      shareTag[a.id] = items.filter(function (b) {
+        return b.id !== a.id && (a.tags || []).some(function (t) { return (b.tags || []).indexOf(t) > -1; });
+      }).map(function (b) { return b.id; });
+    });
+
+    /* A play glyph over the thumbnail, so the card reads as "this runs". */
+    function face(a) {
+      return pic(a.thumb, a.title, a.id) +
+        '<span class="anim-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+    }
+
+    Shelf.mount({
+      key: 'animations',
+      page: 'animations.html',
+      noun: { one: 'animation', many: 'animations' },
+      items: items,
+      titleOf: function (a) { return a.title; },
+      gistOf:  function (a) { return a.gist || ''; },
+      face:     face,
+      faceAttrs: function (a) { return picA(a.thumb, a.id); },
+      stubOf:   function (a) {
+        var n = (a.chapters || []).length;
+        return { label: n > 1 ? n + ' chapters' : 'interactive', kind: 'play' };
+      },
+      chipsOf:  function (a) { return a.tags || []; },
+      launchOf: function (a) { return a.href; },
+      relatedOf: function (a) { return shareTag[a.id] || []; },
+      haystack: function (a) {
+        return [a.title, a.gist, (a.tags || []).join(' '), (a.chapters || []).join(' '),
+                Shelf.textOf(a.body)].join(' ').toLowerCase();
+      },
+      freshOf: function (a) { return Shelf.ageDays(a.added) < 30; },
+      sorts: [
+        { value: 'new', label: 'newest first',
+          cmp: function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); } },
+        { value: 'az',  label: 'A – Z',
+          cmp: function (a, b) { return a.title.localeCompare(b.title); } }
+      ],
+      detail: function (a, opts) {
+        var chapters = (a.chapters || []).map(function (c, i) {
+          return '<li><span class="n">' + (i + 1) + '</span>' + esc(c) + '</li>';
+        }).join('');
+        var links =
+          '<a class="btn btn-primary" href="' + esc(a.href) + '">Play the animation ' +
+            '<span class="arw" aria-hidden="true">&#9654;</span></a>' +
+          (opts.open ? '<a class="btn" href="animations.html#' + esc(a.id) + '">All animations</a>' : '') +
+          '<button class="btn" type="button" data-shelf-copy="' + esc(opts.key) +
+            '" data-id="' + esc(a.id) + '">Copy link</button>';
+        return detailShell({
+          faceAttrs: picA(a.thumb, a.id),
+          face: '<a class="anim-face-link" href="' + esc(a.href) + '" aria-label="Play ' + esc(a.title) + '">' +
+                face(a) + '</a>',
+          kicker: [
+            '<span class="shelf-st is-play">interactive</span>',
+            a.added ? '<span>added ' + esc(Shelf.niceDate(a.added)) + '</span>' : ''
+          ].filter(Boolean).join('<span class="sep" aria-hidden="true">·</span>'),
+          title: a.title,
+          gist: a.gist,
+          chips: chipHTML(a.tags, opts),
+          body: (a.body ? '<div class="shelf-d-text"><p>' + a.body + '</p></div>' : '') +
+                (chapters ? '<div class="shelf-d-text"><h4>Chapters</h4><ol class="anim-chapters">' + chapters + '</ol></div>' : ''),
+          links: links,
+          related: relatedHTML(shareTag[a.id], function (id) { return byId[id] && byId[id].title; })
         });
       }
     });

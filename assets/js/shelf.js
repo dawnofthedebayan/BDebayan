@@ -36,6 +36,12 @@
      statuses    [{value,label}]              '' entry = "any"; omit to hide
      statusOf    (it)      -> string
      freshOf     (it)      -> bool            shows the "new" flash
+     launchOf    (it)      -> url|''          optional. When it returns a URL,
+                                              clicking a card goes straight
+                                              there instead of opening the
+                                              drawer or modal (animations
+                                              use this). A permalink #id
+                                              still opens the modal.
 
    Several collections live on the home page at once, so every lookup here
    is scoped to that collection's own root element. Nothing reaches for a
@@ -201,6 +207,20 @@ window.Shelf = (function () {
     }
     function degOf(it) { return DEG[it.id] || 0; }
 
+    /* Collections whose items are destinations in their own right (an
+       animation is a page, not a description of one) skip the drawer: a
+       click goes there. Cmd/Ctrl/Shift-click opens a new tab, as a link
+       would. Returns false when there is nowhere to go, so the caller falls
+       back to the usual drawer or modal. */
+    function launch(id, e) {
+      var it = byId(id);
+      var url = it && cfg.launchOf ? cfg.launchOf(it) : '';
+      if (!url) return false;
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) window.open(url, '_blank', 'noopener');
+      else window.location.href = url;
+      return true;
+    }
+
     /* The pill and the flash on a card face, shared by rail and grid. */
     function faceExtras(it) {
       var st = stubOf(it);
@@ -267,8 +287,9 @@ window.Shelf = (function () {
       function render() {
         track.innerHTML = ITEMS.map(cardHTML).join('');
         track.querySelectorAll('.shelf-card').forEach(function (c) {
-          c.addEventListener('click', function () {
+          c.addEventListener('click', function (e) {
             if (dragMoved) return;             // ignore the click that ends a drag
+            if (launch(c.dataset.id, e)) return;
             toggle(c.dataset.id);
           });
         });
@@ -555,9 +576,9 @@ window.Shelf = (function () {
           .filter(function (w) { return w.length > 1; });
         gridEl.innerHTML = shown.map(function (it) { return gridCard(it, terms); }).join('');
         gridEl.querySelectorAll('.lib-card').forEach(function (c) {
-          c.addEventListener('click', function () { open(c.dataset.id, true); });
+          c.addEventListener('click', function (e) { if (!launch(c.dataset.id, e)) open(c.dataset.id, true); });
           c.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c.dataset.id, true); }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!launch(c.dataset.id, e)) open(c.dataset.id, true); }
           });
         });
       }
@@ -657,9 +678,9 @@ window.Shelf = (function () {
 
         graphEl.querySelectorAll('.lib-n').forEach(function (g) {
           var id = g.dataset.id;
-          g.addEventListener('click', function () { open(id, true); });
+          g.addEventListener('click', function (ev) { if (!launch(id, ev)) open(id, true); });
           g.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(id, true); }
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (!launch(id, ev)) open(id, true); }
           });
           g.addEventListener('pointerenter', function () { light(id); });
           g.addEventListener('pointerleave', function () { light(null); });
@@ -837,7 +858,8 @@ window.Shelf = (function () {
       });
       if (randomEl) randomEl.addEventListener('click', function () {
         var pool = shown.length ? shown : ITEMS;
-        open(pool[Math.floor(Math.random() * pool.length)].id, true);
+        var pick = pool[Math.floor(Math.random() * pool.length)].id;
+        if (!launch(pick)) open(pick, true);
       });
 
       document.addEventListener('keydown', function (e) {

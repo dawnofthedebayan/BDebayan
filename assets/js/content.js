@@ -365,6 +365,17 @@ window.SITE = {
       "intro": "Ideas I keep turning over. Mostly things with a name, where the name turned out to be doing a lot of work."
     },
     {
+      "id": "animations",
+      "type": "animations",
+      "enabled": true,
+      "inNav": true,
+      "nav": "animations",
+      "navShort": "anim",
+      "label": "Animations",
+      "title": "Things that are easier to watch than to read.",
+      "intro": "Small interactive pieces about topics I keep coming back to. Each one opens full screen on its own page."
+    },
+    {
       "id": "offclock",
       "type": "offclock",
       "enabled": true,
@@ -610,6 +621,34 @@ window.SITE = {
     "offclock": {
       "title": "Records, films, books and strong opinions about rice.",
       "intro": "The stuff that has nothing to do with work, which is to say the stuff that quietly explains most of it."
+    },
+    "animations": {
+      "title": "Animations",
+      "intro": "Interactive explainers for the things I understand better by watching them move. Search, filter by topic, and click one to open it."
     }
+  },
+  "animations": {
+    "items": [
+      {
+        "id": "solar-system-scale",
+        "title": "How big is the solar system?",
+        "gist": "True sizes, true distances, a ride on a beam of light, and the whole thing shrunk down to a football.",
+        "tags": [
+          "space",
+          "scale",
+          "physics"
+        ],
+        "added": "2026-12-19",
+        "thumb": "animations/solar-system-scale/thumb.svg",
+        "href": "animations/solar-system-scale/index.html",
+        "chapters": [
+          "Orbits",
+          "To scale",
+          "Sizes",
+          "Shrink it"
+        ],
+        "body": "I am fascinated by the universe. It is one of the greatest mysteries as to why we exist. I am astounded by the scale of our universe and how small we are in comparison.  Just reminds me to take more risks in life cause it is going to end anyways, so better live it and take bold steps and try to change things. "
+      }
+    ]
   }
 };

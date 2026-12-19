@@ -413,6 +413,21 @@ body::before {
   .nav-links { gap: 1px; }
   .nav-links a { font-size: 10.5px; padding: 5px 5px; }
 }
+/* Six sections do not fit across a phone. The links scroll sideways under a
+   soft fade; the theme toggle is sticky at the right end so it never
+   scrolls away. */
+@media (max-width: 480px) {
+  .nav-links {
+    min-width: 0; flex: 0 1 auto; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links .theme-toggle {
+    position: sticky; right: 0; flex: none; margin-left: 4px;
+    background: linear-gradient(var(--btn-bg), var(--btn-bg)), var(--bg);
+    box-shadow: -14px 0 12px -4px var(--bg);
+  }
+}
 .nav-mark b.short { display: none; }
 @media (max-width: 760px) and (min-width: 431px) {
   .nav-mark b.short { display: inline; letter-spacing: 0.08em; font-size: 12px; }

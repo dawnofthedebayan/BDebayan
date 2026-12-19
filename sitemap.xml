@@ -21,6 +21,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.bdebayan.com/animations.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.bdebayan.com/animations/solar-system-scale/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.bdebayan.com/offclock.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

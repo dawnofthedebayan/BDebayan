@@ -14,9 +14,11 @@ assets/js/shelf.js                how a collection behaves: rail, page, graph
 assets/js/collections.js          what each collection puts inside a card
 assets/css/shelf.css              the look of a collection, on both surfaces
 projects.html                     ⎫
-writing.html                      ⎬ a page per collection: search, filters,
-curiosities.html                  ⎪ sort, grid or graph, detail modal
+writing.html                      ⎪ a page per collection: search, filters,
+curiosities.html                  ⎬ sort, grid or graph, detail modal
+animations.html                   ⎪
 offclock.html                     ⎭
+animations/<id>/index.html        one self-contained interactive page each
 assets/img/vault-llm-architecture.svg       (and -light.svg)
 assets/hero/                      the baked head-rotation sprite sheets (deployed)
 photos/                           the raw head-rotation shoot (NOT deployed)
@@ -47,7 +49,7 @@ Everything below is the detail underneath that loop. See
 
 ### Every section is a collection
 
-Projects, writing, curiosities and off-the-clock are all the same thing: a set
+Projects, writing, curiosities, animations and off-the-clock are all the same thing: a set
 of items worth looking through. So they all work the same way, and there is
 only one implementation of it.
 
@@ -58,12 +60,12 @@ only one implementation of it.
 
 `assets/js/shelf.js` is all of the behaviour and none of the content: it is
 handed a config and never looks at what an item actually is.
-`assets/js/collections.js` holds those four configs — title, one-line gist,
+`assets/js/collections.js` holds those configs — title, one-line gist,
 card art, what you can filter by, what connects two items, and what the opened
 detail looks like. `assets/css/shelf.css` styles both surfaces.
 
-Adding a fifth collection is a config in `collections.js`, a `.shelf` block in
-`index.html`, and a copy of one of the four pages with its `data-collection`
+Adding another collection is a config in `collections.js`, a `.shelf` block in
+`index.html`, and a copy of one of the existing pages with its `data-collection`
 changed. Nothing else needs to know about it.
 
 Two details worth knowing, because they are decisions rather than accidents:
@@ -360,6 +362,69 @@ stable across reloads, different for every concept, and it keeps the cards
 tied to the node-graph the rest of the site is made of. Add one through the
 CMS (*Media* tab or the **Choose** button on the concept) if a diagram or a
 photograph says it better.
+
+---
+
+## 6b. Animations
+
+Interactive explainers, one per folder:
+
+```
+animations/solar-system-scale/index.html   the page — markup, CSS and JS in one file
+animations/solar-system-scale/thumb.svg    the card face (animated, plays in an <img>)
+animations/solar-system-scale/thumb.jpg    a still of it for og:image link previews
+```
+
+They are listed in `content.js` under `SITE.animations.items` (CMS tab
+**Animations**), which puts them on the home rail and in the gallery at
+`/animations.html` with search, tag chips and the graph view. Unlike every
+other collection, **clicking a card goes straight to the animation** — the
+config sets `launchOf` in `collections.js`, and `shelf.js` skips the drawer or
+modal for any collection that has one. A permalink like
+`animations.html#solar-system-scale` still opens the modal, which leads with a
+Play button.
+
+An entry:
+
+```js
+{
+  "id": "solar-system-scale",                     // = folder name
+  "title": "How big is the solar system?",
+  "gist": "One line for the card.",
+  "tags": ["space", "scale", "physics"],          // chips + graph edges (shared tag = edge)
+  "added": "2026-12-19",                          // newest first; "new" flag for 30 days
+  "thumb": "animations/solar-system-scale/thumb.svg",
+  "href": "animations/solar-system-scale/index.html",  // keep index.html so file:// works
+  "chapters": ["Orbits", "To scale", "Sizes", "Shrink it"],
+  "body": "Shown in the detail view, searched by the search box."
+}
+```
+
+**Adding one:** make `animations/<id>/index.html` as a single self-contained
+file (no build, nothing fetched, a `← animations` link back to
+`../../animations.html`), drop a 16:10 thumbnail next to it, add the entry in
+the CMS, and add the page to `sitemap.xml`. Use the site palette and fonts so
+it feels like part of the site — the solar-system page is a template for the
+header, tabs, glass panels and readout.
+
+**The solar-system piece** has four chapters, each deep-linkable
+(`#orbits`, `#scale`, `#sizes`, `#shrink`):
+
+- *Orbits* starts as the familiar poster and takes it apart: real distances,
+  then real sizes, on one km-per-pixel. Planet positions come from mean
+  longitudes at J2000 on circular orbits, so "today" is right to a few degrees.
+- *To scale* is one line out from the Sun to Proxima Centauri at a single
+  scale, with a log minimap, a scale bar that translates into Hamburg-to-X
+  distances, and a light beam at the real speed of light (with 10×–1M×).
+  Jumps between far-apart places use van Wijk & Nuij's smooth zoom.
+- *Sizes* lines the planets up, fits them all between Earth and the Moon at
+  apogee, and walks 109 Earths across the Sun.
+- *Shrink it* picks a size for the Sun (cherry → Elbphilharmonie) and
+  re-expresses every size, distance, walking time and the speed of light in
+  everyday terms.
+
+Voyager 1's marker uses the one-light-day milestone it passed in November
+2026 (~173 AU); it moves ~3.6 AU a year, so update `MARKS` now and then.
 
 ---
 
